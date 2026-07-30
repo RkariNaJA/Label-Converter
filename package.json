@@ -1,0 +1,24 @@
+{
+  "name": "label-converter",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node -e \"require('fs').copyFileSync('dist/index.html','index.html')\"",
+    "verify": "node scripts/verify.mjs",
+    "verify:pdf": "node scripts/verify-pdf.mjs",
+    "test:pdf": "node --test scripts/pdf-parse.test.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "vite-plugin-singlefile": "^2.0.3"
+  }
+}

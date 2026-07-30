@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Label Converter — Hi-Tech Apparel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="barcode" aria-hidden="true"></div>
+      <h1>Label Converter <span class="thin" id="h1sub">/ Hi-Tech</span></h1>
+      <div class="tagline" id="tagline">เลือก Mode File แล้วอัปโหลดไฟล์ PO เพื่อสร้างไฟล์สติกเกอร์บาร์โค้ดอัตโนมัติ</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="back" id="btnBack" hidden>← เลือก Vendor</button>
+      <button id="themeBtn" title="สลับโหมดสว่าง/มืด" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <!-- ══ view 1 : customer select ══ -->
+  <div id="viewSelect" class="view show">
+    <div class="steps" aria-hidden="true">
+      <span data-n="01" class="on">เลือก Mode</span>
+      <span data-n="02">อัปโหลด</span>
+      <span data-n="03">ตรวจ / แก้ไข</span>
+      <span data-n="04">ดาวน์โหลด</span>
+    </div>
+    <div class="cards">
+      <button class="card" id="cardEAN">
+        <span class="code">EAN-13</span>
+        <h2>EAN <span style="color:var(--accent)">/ Babolat</span></h2>
+        <p>แปลงไฟล์ PO Export (ชีต <b>Export</b>) เป็นไฟล์สติกเกอร์
+          <b>EAN for BABOLAT</b> — Barcode EAN 13 of Gencod</p>
+        <span class="cta">เริ่มใช้งาน →</span>
+      </button>
+      <button class="card demo" id="cardUCC">
+        <span class="badge">DEMO</span>
+        <span class="code">UCC</span>
+        <h2>UCC</h2>
+        <p>สำหรับ Mode UCC — ยังไม่มีไฟล์ตัวอย่าง Input / Output
+          จึงยังไม่เปิดใช้งานตัวแปลง</p>
+        <span class="cta">ยังไม่เปิดใช้งาน</span>
+      </button>
+    </div>
+    <div class="demo-msg" id="demoMsg">
+      <b>UCC ยังเป็นเดโม่</b> — ยังไม่มีไฟล์ตัวอย่างสำหรับ UCC
+      เมื่อได้ไฟล์ตัวอย่าง Input / Output แล้ว จะเพิ่มตัวแปลงให้ใช้งานได้ทันที
+    </div>
+  </div>
+
+  <!-- ══ view 2 : EAN converter ══ -->
+  <div id="viewConvert" class="view">
+  <div class="steps" aria-hidden="true">
+    <span data-n="01">เลือกลูกค้า</span>
+    <span data-n="02" class="on">อัปโหลด</span>
+    <span data-n="03" class="on">ตรวจ / แก้ไข</span>
+    <span data-n="04" class="on">ดาวน์โหลด</span>
+  </div>
+
+  <div id="dropzone">
+    <span class="glyph">XLSX→EAN</span>
+    <p class="big">ลากไฟล์ Excel มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (เลือกได้หลายไฟล์)</p>
+    <p class="small">รองรับ .xlsx — ไฟล์ PO อ่านจากชีต <code>Export</code> · ไฟล์ Master Style Name (มีชีต <code>DATA PPS status</code>) วางที่ช่องนี้ได้เหมือนกัน ระบบแยกให้เอง</p>
+  </div>
+  <input type="file" id="fileInput" accept=".xlsx" multiple>
+  <div class="masterbar" id="masterBar">
+    <b>Master Style Name:</b>&nbsp;<span id="masterStatus">ยังไม่ได้อัปโหลด — วางไฟล์ HIT BABOLAT Orders (ชีต "DATA PPS status") เพื่อเติม Designation อัตโนมัติ</span>
+  </div>
+  <div class="error" id="errorBox"></div>
+
+  <div class="panel" id="panel">
+    <div class="filechips" id="fileChips"></div>
+    <div class="specbar">
+      <div class="spec"><div class="tag">ไฟล์ต้นทาง · Source</div><div class="val" id="srcName">—</div></div>
+      <div class="spec"><div class="tag">PO Number</div><div class="val" id="poNum">—</div></div>
+      <div class="spec"><div class="tag">จำนวนแถว · Rows</div><div class="val" id="rowCount">—</div></div>
+      <div class="spec"><div class="tag">ไฟล์ผลลัพธ์ · Output</div><div class="val accent" id="outName">—</div></div>
+      <button class="download" id="btnDownload">⬇ Download</button>
+    </div>
+    <div class="note">
+      <span class="chip">คอลัมน์สีเหลือง</span> แก้ไขได้ก่อนดาวน์โหลด —
+      <b>2. Designation</b> จับคู่จาก Master Style Name อัตโนมัติ (ช่องเขียว = จับคู่แล้ว แก้ไขได้ · ช่องแดง = ไม่พบใน Master ต้องกรอกเอง) ·
+      <b>PO. Number (Hi-Tech)</b>, <b>bulk qty(PCS)</b> (จำนวนดูจาก PO ไฮเทค), <b>หมายเหตุ</b> และ <b>Mer. Hitech</b> กรอกเองถ้ามีข้อมูล
+    </div>
+    <div class="filterbar">
+      <label>PO.Number
+        <select id="fltPo"><option value="">ทั้งหมด · All</option></select>
+      </label>
+      <label>Size
+        <select id="fltSize"><option value="">ทั้งหมด · All</option></select>
+      </label>
+      <span class="fcount" id="fltCount"></span>
+      <span class="fnote">ฟิลเตอร์ใช้ดูข้อมูลเท่านั้น — ไฟล์ที่ดาวน์โหลดมีครบทุกแถว</span>
+    </div>
+    <div class="table-wrap"><table id="preview"></table></div>
+    <footer>
+      <span>Hi-Tech Apparel · Internal Tool</span>
+      <span>Sheet: Export → EAN Sticker</span>
+    </footer>
+  </div>
+  </div><!-- /viewConvert -->
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
