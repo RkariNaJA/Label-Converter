@@ -24,6 +24,12 @@ PO export (Excel or ORDER FORM PDF)  →  preview & edit  →  EAN sticker workb
 > That output file is the input of **[Carton-Box-Generator](https://github.com/RkariNaJA/Carton-Box-Generator)**,
 > which turns it into the carton packing list — the two tools are two steps of the same job.
 
+![Excel PO export converted, with the Master Style Name file matched](docs/images/label-converter-excel.jpg)
+
+<sub>Excel mode with a master workbook loaded — 102 styles read, and the Designation column
+(green) matched automatically from the Orli code. The yellow columns are the ones you can edit
+before download. Filenames, POs, SKUs, EANs, style and colour codes are blurred.</sub>
+
 ---
 
 ## The problem it solves
@@ -71,6 +77,11 @@ Open **`index.html`** in a browser — the whole app is that one file.
    recognised by its `DATA PPS status` sheet, in any upload order).
 4. **Check the preview** and fill in the yellow columns.
 5. **Download EAN** — one workbook per PO.
+
+![The same conversion, reading the Babolat ORDER FORM PDF instead](docs/images/label-converter-pdf.jpg)
+
+<sub>PDF mode: the Babolat ORDER FORM is read directly and produces the identical workbook. There
+is no master lookup here, so the Designation comes straight off the PDF (yellow, editable).</sub>
 
 > `index.html` is build output and is not committed here. From a fresh clone, build it once with
 > `npm install && npm run build`.
